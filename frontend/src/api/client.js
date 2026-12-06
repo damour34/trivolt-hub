@@ -3,10 +3,12 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
 async function request(path, options = {}) {
   const token = localStorage.getItem("adminToken");
 
+  const isFormData = options.body instanceof FormData;
+
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
@@ -18,6 +20,7 @@ async function request(path, options = {}) {
   }
 
   if (res.status === 204) return null;
+
   return res.json();
 }
 
@@ -32,4 +35,11 @@ export const api = {
 
   login: (email, password) =>
     request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+
+  createPhotoUpdate: (formData) =>
+  request("/updates", {
+    method: "POST",
+    body: formData,
+  }),
+
 };

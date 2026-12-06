@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "InternshipTrack" AS ENUM ('networking_internet_tech', 'software_development', 'computer_systems_architecture');
+CREATE TYPE "InternshipTrack" AS ENUM ('networking_internet_technology', 'software_development', 'computer_systems_architecture');
 
 -- CreateTable
 CREATE TABLE "updates" (

@@ -3,7 +3,7 @@ import { api } from "../api/client.js";
 
 const TRACKS = [
   {
-    value: "networking_internet_tech",
+    value: "networking_internet_technology",
     label: "Networking and Internet Technology",
   },
   {

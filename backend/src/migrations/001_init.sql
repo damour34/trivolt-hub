@@ -13,7 +13,7 @@ BEGIN
     WHERE typname = 'internship_track'
   ) THEN
     CREATE TYPE internship_track AS ENUM (
-      'networking_internet_tech',
+      'networking_internet_technology',
       'software_development',
       'computer_systems_architecture'
     );

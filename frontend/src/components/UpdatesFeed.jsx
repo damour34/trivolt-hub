@@ -50,7 +50,9 @@ export default function UpdatesFeed() {
     return (
       <div className="updates-empty">
         <span className="updates-empty-label">NO UPDATES</span>
+
         <h3>Nothing published yet.</h3>
+
         <p>
           Check back soon for news, announcements, and updates
           from Trivolt Hub.
@@ -64,7 +66,9 @@ export default function UpdatesFeed() {
       {updates.map((update) => (
         <article className="update-card" key={update.id}>
           <div className="update-card-top">
-            <span className="update-label">UPDATE</span>
+            <span className="update-label">
+              {update.type === "PHOTO" ? "PHOTO UPDATE" : "UPDATE"}
+            </span>
 
             <time dateTime={update.created_at}>
               {new Date(update.created_at).toLocaleDateString(
@@ -81,6 +85,25 @@ export default function UpdatesFeed() {
           <h3>{update.title}</h3>
 
           <p>{update.body}</p>
+
+          {/* PHOTO UPDATE */}
+          {update.type === "PHOTO" &&
+            update.images?.length > 0 && (
+              <div className="update-images">
+                {update.images.map((image) => (
+                  <div
+                    className="update-image"
+                    key={image.id}
+                  >
+                    <img
+                      src={image.image_url}
+                      alt={update.title}
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
         </article>
       ))}
     </div>

@@ -43,13 +43,13 @@ model update_images {
 }
 
 enum InternshipTrack {
-  networking_internet_tech
+  networking_internet_technology
   software_development
   computer_systems_architecture
 }
 
 enum internship_track {
-  networking_internet_tech
+  networking_internet_technology
   software_development
   computer_systems_architecture
 }

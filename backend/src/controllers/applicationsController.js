@@ -1,7 +1,7 @@
 import { query } from "../config/db.js";
 
 const VALID_TRACKS = [
-  "networking_internet_tech",
+  "networking_internet_technology",
   "software_development",
   "computer_systems_architecture",
 ];

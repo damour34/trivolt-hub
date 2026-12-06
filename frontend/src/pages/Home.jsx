@@ -94,7 +94,7 @@ export default function Home() {
         </div>
 
         <Link to="/apply" className="nav-cta">
-          Apply Now <span>→</span>
+          Apply Now <span></span>
         </Link>
       </nav>
 
@@ -129,7 +129,7 @@ export default function Home() {
             <div className="hero-actions">
               <a href="#training" className="primary-button">
                 Explore Training
-                <span>→</span>
+                <span></span>
               </a>
 
               <a href="#services" className="secondary-button">
@@ -260,7 +260,7 @@ export default function Home() {
             </p>
 
             <Link to="/apply" className="text-button">
-              Join a Training Program →
+              Join a Training Program 
             </Link>
           </div>
         </section>
@@ -318,7 +318,7 @@ export default function Home() {
             </p>
 
             <Link to="/apply" className="text-button">
-              Start Your Journey →
+              Start Your Journey 
             </Link>
           </div>
 
@@ -373,7 +373,7 @@ export default function Home() {
             <div className="cta-actions">
               <Link to="/apply" className="primary-button">
                 Get Started
-                <span>→</span>
+                <span></span>
               </Link>
 
               <a href="#services" className="secondary-button">
@@ -413,6 +413,7 @@ export default function Home() {
               <a href="#updates">Updates</a>
               <Link to="/apply">Internship</Link>
               <Link to="/apply">Contact</Link>
+              <Link to="/admin/login">Admin</Link>
             </div>
           </div>
         </div>
