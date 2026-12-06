@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import UpdatesFeed from "../components/UpdatesFeed.jsx";
 import "../styles/Home.css";
@@ -77,25 +78,40 @@ const benefits = [
 ];
 
 export default function Home() {
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
   return (
     <div className="home-page">
 
       {/* NAVIGATION */}
       <nav className="main-nav">
-        <Link to="/" className="brand-logo">
+        <Link to="/" className="brand-logo" onClick={closeMenu}>
           TRIVOLT<span>HUB</span>
         </Link>
 
-        <div className="nav-links">
-          <a href="#training">Training</a>
-          <a href="#services">Services</a>
-          <a href="#about">About Us</a>
-          <a href="#updates">Updates</a>
+        <div className={`nav-links ${menuOpen ? "open" : ""}`}>
+          <a href="#training" onClick={closeMenu}>Training</a>
+          <a href="#services" onClick={closeMenu}>Services</a>
+          <a href="#about" onClick={closeMenu}>About Us</a>
+          <a href="#updates" onClick={closeMenu}>Updates</a>
         </div>
 
         <Link to="/apply" className="nav-cta">
           Apply Now <span></span>
         </Link>
+
+        <button
+          type="button"
+          className={`nav-toggle ${menuOpen ? "open" : ""}`}
+          aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </nav>
 
       <main>
