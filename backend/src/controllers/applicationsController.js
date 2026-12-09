@@ -1,27 +1,26 @@
 import { query } from "../config/db.js";
-
-const VALID_TRACKS = [
-  "networking_internet_technology",
-  "software_development",
-  "computer_systems_architecture",
-];
+import { validateApplication } from "../utils/validateApplication.js";
 
 export async function submitApplication(req, res) {
-  const { fullName, email, phone, university, yearOfStudy, track, motivation } = req.body;
+  const { error, data } = validateApplication(req.body);
 
-  if (!fullName || !email || !university || !yearOfStudy || !track) {
-    return res.status(400).json({ error: "Missing required fields" });
-  }
-
-  if (!VALID_TRACKS.includes(track)) {
-    return res.status(400).json({ error: "Invalid track" });
+  if (error) {
+    return res.status(400).json({ error });
   }
 
   const result = await query(
     `INSERT INTO applications (full_name, email, phone, university, year_of_study, track, motivation)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING id, created_at`,
-    [fullName, email, phone || null, university, yearOfStudy, track, motivation || null]
+    [
+      data.fullName,
+      data.email,
+      data.phone,
+      data.university,
+      data.yearOfStudy,
+      data.track,
+      data.motivation,
+    ]
   );
 
   res.status(201).json({ id: result.rows[0].id, submittedAt: result.rows[0].created_at });

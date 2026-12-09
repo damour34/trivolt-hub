@@ -1,5 +1,8 @@
 import { query, pool } from "../config/db.js";
-import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../utils/uploadToCloudinary.js";
 
 export async function listUpdates(req, res) {
   try {
@@ -31,73 +34,58 @@ export async function listUpdates(req, res) {
     res.json(result.rows);
   } catch (err) {
     console.error("Error listing updates:", err);
-    res.status(500).json({
-      error: "Failed to load updates.",
-    });
+    res.status(500).json({ error: "Failed to load updates." });
   }
 }
 
 export async function createUpdate(req, res) {
-  const { title, body } = req.body;
-
-  const type = req.files?.length > 0 ? "PHOTO" : "TEXT";
+  const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+  const body = typeof req.body.body === "string" ? req.body.body.trim() : "";
 
   if (!title || !body) {
-    return res.status(400).json({
-      error: "Title and description are required.",
-    });
+    return res.status(400).json({ error: "Title and description are required." });
   }
 
-  if (type === "PHOTO" && (!req.files || req.files.length === 0)) {
-    return res.status(400).json({
-      error: "At least one image is required for a photo update.",
-    });
+  if (title.length > 150) {
+    return res.status(400).json({ error: "Title must be 150 characters or fewer." });
   }
 
+  if (body.length > 5000) {
+    return res.status(400).json({ error: "Description must be 5000 characters or fewer." });
+  }
+
+  const files = req.files || [];
+  const type = files.length > 0 ? "PHOTO" : "TEXT";
+
+  const uploadedUrls = [];
   const client = await pool.connect();
 
   try {
-    /*
-     * First upload images to Cloudinary.
-     */
-    const uploadedImages = [];
-
-    if (type === "PHOTO") {
-      for (const file of req.files) {
-        const result = await uploadToCloudinary(file.buffer);
-
-        uploadedImages.push({
-          imageUrl: result.secure_url,
-        });
-      }
+    // 1. Upload images to Cloudinary
+    for (const file of files) {
+      const result = await uploadToCloudinary(file.buffer);
+      uploadedUrls.push(result.secure_url);
     }
 
-    /*
-     * Save the update and image URLs in PostgreSQL.
-     */
+    // 2. Save the update and image URLs in PostgreSQL
     await client.query("BEGIN");
 
     const updateResult = await client.query(
-      `
-      INSERT INTO updates (title, body, type)
-      VALUES ($1, $2, $3)
-      RETURNING id, title, body, type, created_at
-      `,
+      `INSERT INTO updates (title, body, type)
+       VALUES ($1, $2, $3)
+       RETURNING id, title, body, type, created_at`,
       [title, body, type]
     );
 
     const update = updateResult.rows[0];
-
     const images = [];
 
-    for (const image of uploadedImages) {
+    for (const imageUrl of uploadedUrls) {
       const imageResult = await client.query(
-        `
-        INSERT INTO update_images (update_id, image_url)
-        VALUES ($1, $2)
-        RETURNING id, update_id, image_url, created_at
-        `,
-        [update.id, image.imageUrl]
+        `INSERT INTO update_images (update_id, image_url)
+         VALUES ($1, $2)
+         RETURNING id, update_id, image_url, created_at`,
+        [update.id, imageUrl]
       );
 
       images.push(imageResult.rows[0]);
@@ -105,38 +93,48 @@ export async function createUpdate(req, res) {
 
     await client.query("COMMIT");
 
-    res.status(201).json({
-      ...update,
-      images,
-    });
+    res.status(201).json({ ...update, images });
   } catch (err) {
-    await client.query("ROLLBACK");
+    await client.query("ROLLBACK").catch(() => {});
+
+    // Don't leave orphan images on Cloudinary if saving failed
+    await deleteFromCloudinary(uploadedUrls);
 
     console.error("Error creating update:", err);
-
-    res.status(500).json({
-      error: "Failed to create update.",
-    });
+    res.status(500).json({ error: "Failed to create update." });
   } finally {
     client.release();
   }
 }
 
 export async function deleteUpdate(req, res) {
-  const { id } = req.params;
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: "Invalid update id." });
+  }
 
   try {
-    await query(
-      "DELETE FROM updates WHERE id = $1",
+    // Get the image URLs first, because the delete below removes those rows
+    const images = await query(
+      "SELECT image_url FROM update_images WHERE update_id = $1",
       [id]
     );
+
+    const result = await query(
+      "DELETE FROM updates WHERE id = $1 RETURNING id",
+      [id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Update not found." });
+    }
+
+    await deleteFromCloudinary(images.rows.map((row) => row.image_url));
 
     res.status(204).send();
   } catch (err) {
     console.error("Error deleting update:", err);
-
-    res.status(500).json({
-      error: "Failed to delete update.",
-    });
+    res.status(500).json({ error: "Failed to delete update." });
   }
 }

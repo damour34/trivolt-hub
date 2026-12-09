@@ -11,12 +11,6 @@ export async function login(req, res) {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
 
-  console.log("login check", {
-    emailSet: Boolean(adminEmail),
-    emailMatches: email === adminEmail,
-    hashLength: adminPasswordHash?.length,
-  });
-
   if (email !== adminEmail) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
