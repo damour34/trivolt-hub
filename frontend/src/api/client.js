@@ -1,4 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+// VITE_API_URL can be either "http://localhost:4000" or "http://localhost:4000/api".
+// Both work: any trailing slash or "/api" is removed, then "/api" is added once.
+const RAW_API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const API_URL = RAW_API_URL.replace(/\/+$/, "").replace(/\/api$/, "") + "/api";
 
 async function request(path, options = {}) {
   const token = localStorage.getItem("adminToken");
@@ -14,6 +17,14 @@ async function request(path, options = {}) {
     },
   });
 
+  // An expired or invalid admin session: clear it and go back to the login page.
+  // The login request itself is excluded, because a wrong password also returns 401.
+  if (res.status === 401 && token && !path.startsWith("/auth/login")) {
+    localStorage.removeItem("adminToken");
+    window.location.assign("/admin/login");
+    throw new Error("Your session has expired. Please log in again.");
+  }
+
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Request failed with status ${res.status}`);
@@ -27,6 +38,7 @@ async function request(path, options = {}) {
 export const api = {
   getUpdates: () => request("/updates"),
   createUpdate: (data) => request("/updates", { method: "POST", body: JSON.stringify(data) }),
+  createPhotoUpdate: (formData) => request("/updates", { method: "POST", body: formData }),
   deleteUpdate: (id) => request(`/updates/${id}`, { method: "DELETE" }),
 
   submitApplication: (data) =>
@@ -35,11 +47,4 @@ export const api = {
 
   login: (email, password) =>
     request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
-
-  createPhotoUpdate: (formData) =>
-  request("/updates", {
-    method: "POST",
-    body: formData,
-  }),
-
 };

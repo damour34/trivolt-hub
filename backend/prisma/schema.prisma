@@ -7,15 +7,32 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum InternshipTrack {
+  networking_internet_technology
+  software_development
+  computer_systems_architecture
+}
+
 model Update {
-  id            Int             @id @default(autoincrement())
-  title         String
-  body          String
-  createdAt     DateTime        @default(now()) @map("created_at")
-  type          String          @default("TEXT")
-  update_images update_images[]
+  id        Int           @id @default(autoincrement())
+  title     String
+  body      String
+  type      String        @default("TEXT")
+  createdAt DateTime      @default(now()) @map("created_at")
+  images    UpdateImage[]
 
   @@map("updates")
+}
+
+model UpdateImage {
+  id           Int      @id @default(autoincrement())
+  updateId     Int      @map("update_id")
+  imageUrl     String   @map("image_url")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  parentUpdate Update   @relation(fields: [updateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([updateId], map: "idx_update_images_update_id")
+  @@map("update_images")
 }
 
 model Application {
@@ -30,26 +47,4 @@ model Application {
   createdAt   DateTime        @default(now()) @map("created_at")
 
   @@map("applications")
-}
-
-model update_images {
-  id         Int      @id @default(autoincrement())
-  update_id  Int
-  image_url  String
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  updates    Update   @relation(fields: [update_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@index([update_id], map: "idx_update_images_update_id")
-}
-
-enum InternshipTrack {
-  networking_internet_technology
-  software_development
-  computer_systems_architecture
-}
-
-enum internship_track {
-  networking_internet_technology
-  software_development
-  computer_systems_architecture
 }

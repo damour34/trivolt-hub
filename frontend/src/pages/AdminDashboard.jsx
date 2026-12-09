@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client.js";
 import "../styles/AdminDashboard.css";
@@ -16,6 +16,23 @@ export default function AdminDashboard() {
 
   const [selectedImages, setSelectedImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
+
+  const previewsRef = useRef([]);
+
+  // Keep a reference to the current previews, so they can be released on leaving the page
+  useEffect(() => {
+    previewsRef.current = imagePreviews;
+  }, [imagePreviews]);
+
+  useEffect(() => {
+    return () => {
+      previewsRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+    };
+  }, []);
+
+  function clearPreviews(list) {
+    list.forEach((p) => URL.revokeObjectURL(p.url));
+  }
 
   const [error, setError] = useState("");
   const [publishing, setPublishing] = useState(false);
@@ -50,6 +67,7 @@ export default function AdminDashboard() {
 
     // Clear selected images when switching back to text
     if (type === "TEXT") {
+      clearPreviews(imagePreviews);
       setSelectedImages([]);
       setImagePreviews([]);
     }
@@ -86,9 +104,11 @@ export default function AdminDashboard() {
     }
 
     setError("");
+    clearPreviews(imagePreviews);
     setSelectedImages(files);
 
     const previews = files.map((file) => ({
+
       name: file.name,
       url: URL.createObjectURL(file),
     }));
@@ -97,6 +117,7 @@ export default function AdminDashboard() {
   }
 
   function removeImage(index) {
+    URL.revokeObjectURL(imagePreviews[index].url);
     const newImages = selectedImages.filter(
       (_, imageIndex) => imageIndex !== index
     );
@@ -142,6 +163,7 @@ export default function AdminDashboard() {
         body: "",
       });
 
+      clearPreviews(imagePreviews);
       setSelectedImages([]);
       setImagePreviews([]);
       setUpdateType("TEXT");
