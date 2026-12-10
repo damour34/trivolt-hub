@@ -7,56 +7,64 @@ const SITE_URL = "https://hub.trivojobs.rw";
 
 const pages = {
   "/": {
-    title: "TriVolt Hub | IT Training, Technology & Digital Services",
+    title: "IT Training & Services in Rwanda | TriVolt Hub",
     description:
-      "Explore IT training, professional development, technology solutions and digital services at TriVolt Hub.",
+      "TriVolt Hub provides practical IT training, technology education and professional IT services in Rwanda. Explore software development, networking, cybersecurity and digital solutions.",
     index: true,
   },
+
   "/training": {
-    title: "IT Training & Professional Development | TriVolt Hub",
+    title: "IT Training Programs & Internships in Rwanda | TriVolt Hub",
     description:
-      "Develop practical technology skills through IT training and professional development opportunities at TriVolt Hub.",
+      "Explore IT training programs in Rwanda at TriVolt Hub. Choose software development, networking and internet technology, or computer systems training through internships and short courses.",
     index: true,
   },
+
   "/courses": {
-    title: "IT Courses & Short Training Programs | TriVolt Hub",
+    title: "IT Courses in Rwanda: Programming, Networking & Cybersecurity | TriVolt Hub",
     description:
-      "Discover IT courses and practical short training programs designed to build technology skills and support career growth.",
+      "Discover IT courses at TriVolt Hub covering programming, web development, databases, data analytics, cloud computing, cybersecurity and digital skills.",
     index: true,
   },
+
   "/services": {
-    title: "IT & Digital Technology Services | TriVolt Hub",
+    title: "IT Services in Rwanda: Support, Networks & Web Development | TriVolt Hub",
     description:
-      "Explore technology services and digital solutions from TriVolt Hub to support individuals, businesses and organizations.",
+      "Get IT support, network installation and troubleshooting, custom software and web development, and professional IT consulting from TriVolt Hub.",
     index: true,
   },
+
   "/about": {
-    title: "About TriVolt Hub | Technology, Training & Innovation",
+    title: "About TriVolt Hub | IT Training & Technology Solutions in Rwanda",
     description:
-      "Learn about TriVolt Hub, our work in technology, IT training and digital solutions, and our commitment to practical innovation.",
+      "Learn about TriVolt Hub, a Rwanda-based technology and IT training company focused on practical digital skills, professional development and technology solutions.",
     index: true,
   },
+
   "/updates": {
-    title: "Technology & Training Updates | TriVolt Hub",
+    title: "Technology News, Training & Updates | TriVolt Hub",
     description:
-      "Read the latest news, announcements and updates from TriVolt Hub about technology, training and opportunities.",
+      "Explore the latest TriVolt Hub announcements, IT training opportunities, technology news and company updates.",
     index: true,
   },
+
   "/contact": {
-    title: "Contact TriVolt Hub | Get in Touch",
+    title: "Contact TriVolt Hub | IT Training & Services in Rwanda",
     description:
-      "Contact TriVolt Hub for questions about IT training, courses, technology services and other enquiries.",
+      "Contact TriVolt Hub about IT training, internships, courses, technical support, network solutions and software development services.",
     index: true,
   },
+
   "/apply": {
-    title: "Apply for IT Training | TriVolt Hub",
+    title: "Apply for IT Training or an Internship | TriVolt Hub",
     description:
-      "Submit your application for IT training and short courses at TriVolt Hub.",
+      "Apply for an IT internship or individual short course at TriVolt Hub. Explore practical training in software development, networking and computer systems.",
     index: true,
   },
+
   "/privacy": {
     title: "Privacy Policy | TriVolt Hub",
-    description: "Read the TriVolt Hub privacy policy.",
+    description: "Read the privacy policy of TriVolt Hub.",
     index: false,
   },
 };
@@ -80,16 +88,22 @@ export default function SeoManager() {
 
   useEffect(() => {
     const path = location.pathname.replace(/\/+$/, "") || "/";
+    const isAdmin = path.startsWith("/admin");
     const page = pages[path];
 
-    const metadata = page || {
-      title: `Page Not Found | ${SITE_NAME}`,
-      description: "The requested page could not be found.",
-      index: false,
-    };
+    const metadata = isAdmin
+      ? {
+          title: `Admin | ${SITE_NAME}`,
+          description: "TriVolt Hub administration.",
+          index: false,
+        }
+      : page || {
+          title: `Page Not Found | ${SITE_NAME}`,
+          description: "The requested page could not be found.",
+          index: false,
+        };
 
-    const canonicalUrl = `${SITE_URL}${path}`;
-
+    document.documentElement.lang = "en";
     document.title = metadata.title;
 
     setMeta("name", "description", metadata.description);
@@ -106,27 +120,40 @@ export default function SeoManager() {
     setMeta("property", "og:site_name", SITE_NAME);
     setMeta("property", "og:title", metadata.title);
     setMeta("property", "og:description", metadata.description);
-    setMeta("property", "og:url", canonicalUrl);
 
     setMeta("name", "twitter:card", "summary");
     setMeta("name", "twitter:title", metadata.title);
     setMeta("name", "twitter:description", metadata.description);
 
+    const socialImage = `${SITE_URL}/og-image.png`;
+
+    setMeta("property", "og:image", socialImage);
+    setMeta("property", "og:image:width", "1200");
+    setMeta("property", "og:image:height", "630");
+    setMeta("property", "og:image:alt", "TriVolt Hub - Building skills. Delivering technology.");
+
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:image", socialImage);
+    setMeta("name", "twitter:image:alt", "TriVolt Hub - Building skills. Delivering technology.");
+
     let canonical = document.head.querySelector(
       'link[rel="canonical"]'
     );
 
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
+    if (metadata.index) {
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+      }
 
-    canonical.href = canonicalUrl;
+      const canonicalUrl =
+        path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 
-    if (path.startsWith("/admin")) {
-      setMeta("name", "robots", "noindex, nofollow");
-      canonical.remove();
+      canonical.href = canonicalUrl;
+      setMeta("property", "og:url", canonicalUrl);
+    } else {
+      canonical?.remove();
     }
   }, [location.pathname]);
 
