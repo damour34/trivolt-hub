@@ -3,6 +3,14 @@ import { Link, useSearchParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { api } from "../api/client.js";
 
+const courseAreas = [
+  "Programming & Development",
+  "Data Skills & Analytics",
+  "Cloud Computing",
+  "Cybersecurity",
+  "Digital Tools",
+];
+
 export default function Courses() {
   const [tracks, setTracks] = useState([]);
   const [state, setState] = useState("loading");
@@ -30,7 +38,9 @@ export default function Courses() {
   }, []);
 
   const visibleTracks =
-    selected === "all" ? tracks : tracks.filter((track) => track.slug === selected);
+    selected === "all"
+      ? tracks
+      : tracks.filter((track) => track.slug === selected);
 
   function selectTrack(slug) {
     setSearchParams(slug === "all" ? {} : { track: slug });
@@ -38,13 +48,54 @@ export default function Courses() {
 
   return (
     <>
-      <PageHero kicker="COURSES" title="Find your course.">
-        Our training is organized in three tracks. Internships are offered by
-        track, and individual short courses are offered by course.
+      <PageHero
+        kicker="IT COURSES IN RWANDA"
+        title="Find the right course for your technology goals."
+      >
+        Explore IT courses at TriVolt Hub across software development,
+        networking, computer systems and other technology areas. Internships
+        are offered by training track, while individual short courses focus
+        on specific subjects.
       </PageHero>
 
       <section className="page-section">
-        {state === "loading" && <p className="page-status">Loading courses...</p>}
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">COURSE CATEGORIES</p>
+            <h2>Explore what you can learn.</h2>
+          </div>
+
+          <p>
+            Our learning areas cover practical digital and technical skills
+            used in today's technology environment.
+          </p>
+        </div>
+
+        <div className="area-grid">
+          {courseAreas.map((area, index) => (
+            <article className="area-card" key={area}>
+              <span className="area-number">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h3>{area}</h3>
+            </article>
+          ))}
+        </div>
+
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">AVAILABLE TRAINING</p>
+            <h2>Browse courses by training track.</h2>
+          </div>
+          <p>
+            Select a track to explore its available courses and internship
+            opportunities.
+          </p>
+        </div>
+
+        {state === "loading" && (
+          <p className="page-status">Loading courses...</p>
+        )}
 
         {state === "error" && (
           <p className="page-status">
@@ -67,7 +118,9 @@ export default function Courses() {
                 <button
                   type="button"
                   key={track.id}
-                  className={`course-tab ${selected === track.slug ? "active" : ""}`}
+                  className={`course-tab ${
+                    selected === track.slug ? "active" : ""
+                  }`}
                   onClick={() => selectTrack(track.slug)}
                 >
                   {track.name}
@@ -78,6 +131,7 @@ export default function Courses() {
             {visibleTracks.map((track) => (
               <div className="track-block" key={track.id}>
                 <h2>{track.name}</h2>
+
                 {track.description && <p>{track.description}</p>}
 
                 <p>
@@ -98,6 +152,7 @@ export default function Courses() {
                     {track.courses.map((course) => (
                       <article className="course-card" key={course.id}>
                         <h3>{course.title}</h3>
+
                         {course.description && <p>{course.description}</p>}
 
                         <Link

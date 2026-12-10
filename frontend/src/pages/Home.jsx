@@ -35,9 +35,10 @@ export default function Home() {
           </h1>
 
           <p className="hero-description">
-            TRIVOLT HUB is an IT training center and technology services
-            provider helping people develop practical digital skills while
-            helping organizations solve real technology challenges.
+            TriVolt Hub is an IT training center and technology services provider
+            in Rwanda. We help people develop practical digital skills through
+            IT training while helping organizations solve real technology
+            challenges with professional IT services.
           </p>
 
           <div className="hero-actions">
@@ -103,8 +104,10 @@ export default function Home() {
           </div>
 
           <p>
-            Develop practical knowledge and skills through training programs
-            designed around real IT technologies and industry needs.
+            Explore practical IT training in Rwanda through software development,
+            networking and internet technology, and computer systems and
+            architecture. Build skills connected to real IT technologies and
+            professional opportunities.
           </p>
         </div>
 
@@ -154,8 +157,9 @@ export default function Home() {
           </div>
 
           <p>
-            Our courses cover the main areas of modern IT, from programming and
-            data to cloud, security and everyday digital tools.
+            Discover programming and development, data skills and analytics,
+            cloud computing, cybersecurity and digital tools through our
+            practical IT courses.
           </p>
         </div>
 
@@ -186,8 +190,10 @@ export default function Home() {
           </div>
 
           <p>
-            Join an internship, take an individual short course, or contact us
-            for a short-time training tailored to your needs.
+            Explore practical IT training in Rwanda through software development,
+            networking and internet technology, and computer systems and
+            architecture. Build skills connected to real IT technologies and
+            professional opportunities.
           </p>
         </div>
 
@@ -256,9 +262,9 @@ export default function Home() {
           </div>
 
           <p>
-            From technical support to software and network solutions, our
-            experts help individuals and organizations use technology with
-            confidence.
+            Our IT services in Rwanda include technical support, network
+            installation and troubleshooting, software and web development,
+            and IT consulting for individuals and organizations.
           </p>
         </div>
 

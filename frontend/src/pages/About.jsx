@@ -5,7 +5,14 @@ import { benefits } from "../data/siteContent.js";
 export default function About() {
   return (
     <>
-      <PageHero kicker="ABOUT US" title="Learn from technology. Grow with technology." />
+      <PageHero
+        kicker="ABOUT TRIVOLT HUB"
+        title="Technology training and solutions that create opportunities."
+      >
+        TriVolt Hub brings practical IT education and technology services
+        together. We aim to help people develop useful digital skills while
+        helping organizations address their technology needs.
+      </PageHero>
 
       <section className="about-section page-tight">
         <div className="about-main">
@@ -20,8 +27,15 @@ export default function About() {
             practical technology solutions.
           </p>
 
+          <p className="about-description">
+            Our learning areas include software development, networking and
+            internet technology, computer systems, cybersecurity, data skills
+            and digital tools. Our services cover IT support, network
+            solutions, software and web development, and IT consulting.
+          </p>
+
           <Link to="/training" className="text-button">
-            Start Your Journey
+            Explore our training
           </Link>
         </div>
 
