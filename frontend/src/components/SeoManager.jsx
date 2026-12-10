@@ -83,6 +83,66 @@ function setMeta(attribute, key, content) {
   element.setAttribute("content", content);
 }
 
+function updateStructuredData(enabled) {
+  const scriptId = "trivolt-structured-data";
+  let script = document.getElementById(scriptId);
+
+  if (!enabled) {
+    script?.remove();
+    return;
+  }
+
+  if (!script) {
+    script = document.createElement("script");
+    script.id = scriptId;
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+        description:
+          "TriVolt Hub provides practical IT training, technology education and professional IT services in Rwanda.",
+        areaServed: {
+          "@type": "Country",
+          name: "Rwanda",
+        },
+        knowsAbout: [
+          "Software development",
+          "Web development",
+          "Networking",
+          "Cybersecurity",
+          "Computer systems",
+          "IT support",
+          "Data analytics",
+          "Cloud computing",
+          "Technology education",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+        description:
+          "Explore IT training programs, courses and professional technology services from TriVolt Hub in Rwanda.",
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        inLanguage: "en",
+      },
+    ],
+  };
+
+  script.textContent = JSON.stringify(structuredData);
+}
+
 export default function SeoManager() {
   const location = useLocation();
 
@@ -121,7 +181,6 @@ export default function SeoManager() {
     setMeta("property", "og:title", metadata.title);
     setMeta("property", "og:description", metadata.description);
 
-    setMeta("name", "twitter:card", "summary");
     setMeta("name", "twitter:title", metadata.title);
     setMeta("name", "twitter:description", metadata.description);
 
@@ -130,11 +189,19 @@ export default function SeoManager() {
     setMeta("property", "og:image", socialImage);
     setMeta("property", "og:image:width", "1200");
     setMeta("property", "og:image:height", "630");
-    setMeta("property", "og:image:alt", "TriVolt Hub - Building skills. Delivering technology.");
+    setMeta(
+      "property",
+      "og:image:alt",
+      "TriVolt Hub - Building skills. Delivering technology."
+    );
 
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:image", socialImage);
-    setMeta("name", "twitter:image:alt", "TriVolt Hub - Building skills. Delivering technology.");
+    setMeta(
+      "name",
+      "twitter:image:alt",
+      "TriVolt Hub - Building skills. Delivering technology."
+    );
 
     let canonical = document.head.querySelector(
       'link[rel="canonical"]'
@@ -155,6 +222,8 @@ export default function SeoManager() {
     } else {
       canonical?.remove();
     }
+
+    updateStructuredData(metadata.index);
   }, [location.pathname]);
 
   return null;
