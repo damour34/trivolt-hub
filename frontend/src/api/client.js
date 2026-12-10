@@ -47,9 +47,30 @@ export const api = {
     request("/applications", { method: "POST", body: JSON.stringify(data) }),
   getApplications: () => request("/applications"),
 
+  setApplicationStatus: (id, status) =>
+    request(`/applications/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+
+  getContactMessages: () => request("/contact"),
+  setContactRead: (id, isRead) =>
+    request(`/contact/${id}/read`, {
+      method: "PATCH",
+      body: JSON.stringify({ isRead }),
+    }),
+
+  getAdminCourses: () => request("/courses"),
+  createCourse: (data) =>
+    request("/courses", { method: "POST", body: JSON.stringify(data) }),
+  updateCourse: (id, data) =>
+    request(`/courses/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteCourse: (id) => request(`/courses/${id}`, { method: "DELETE" }),
+
   submitContact: (data) =>
     request("/contact", { method: "POST", body: JSON.stringify(data) }),
 
   login: (email, password) =>
     request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
 };
+

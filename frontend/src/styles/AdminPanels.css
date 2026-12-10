@@ -1,0 +1,395 @@
+/* =========================================================
+   TRIVOLT HUB — ADMIN PANELS (tabs, filters, new panels)
+   ========================================================= */
+
+/* TABS */
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-tab {
+  margin-bottom: -1px;
+  padding: 0.9rem 1.2rem;
+
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.admin-tab:hover {
+  color: var(--text);
+}
+
+.admin-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-badge {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+
+  color: #080a0f;
+  font-size: 0.7rem;
+
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.admin-stats.four {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 40px;
+}
+
+/* TOOLBAR AND FILTERS */
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+
+  margin-bottom: 1.5rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-chip {
+  padding: 0.45rem 0.85rem;
+
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  color: #080a0f;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.admin-search {
+  min-width: 240px;
+  padding: 0.6rem 0.8rem;
+
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+
+  background: #0a0d13;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.admin-secondary-btn {
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
+
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.admin-secondary-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.admin-secondary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-form select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.7rem 0.8rem;
+
+  color: var(--text);
+  font: inherit;
+
+  background: #0a0d13;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* APPLICATIONS */
+
+.application-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+
+  border-top: 1px solid var(--border);
+}
+
+.application-footer time {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.status-select {
+  padding: 0.45rem 0.7rem;
+
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  background: #0a0d13;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.status-select.status-NEW {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.status-select.status-CONTACTED {
+  color: #5b8def;
+  border-color: #5b8def;
+}
+
+.status-select.status-ACCEPTED {
+  color: #34d399;
+  border-color: #34d399;
+}
+
+.status-select.status-REJECTED {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+/* MESSAGES */
+
+.message-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.message-card {
+  padding: 24px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.message-card.unread {
+  border-left: 3px solid var(--accent);
+}
+
+.message-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.message-top h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  margin: 0 0 0.3rem;
+}
+
+.message-top time {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.unread-dot {
+  padding: 0.1rem 0.5rem;
+
+  color: #080a0f;
+  font-size: 0.62rem;
+  font-weight: 800;
+
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.message-meta a {
+  color: var(--accent);
+}
+
+.message-subject {
+  margin: 1rem 0 0;
+  font-weight: 700;
+}
+
+.message-body {
+  margin: 0.6rem 0 0;
+
+  color: var(--text-muted);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  margin-top: 1.2rem;
+}
+
+/* COURSES */
+
+.course-admin-layout {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.course-form-title {
+  margin: 0;
+}
+
+.admin-form label.checkbox-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.admin-form .checkbox-row input {
+  width: auto;
+  min-height: 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.track-admin-group {
+  margin-bottom: 2rem;
+}
+
+.track-admin-group > h3 {
+  margin: 0 0 1rem;
+}
+
+.course-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  margin-bottom: 0.6rem;
+  padding: 1rem 1.2rem;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.course-row.hidden-course {
+  opacity: 0.55;
+}
+
+.course-row h4 {
+  margin: 0 0 0.3rem;
+}
+
+.course-row p {
+  margin: 0;
+
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.hidden-tag {
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.5rem;
+
+  color: var(--text-muted);
+  font-size: 0.62rem;
+
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  flex-shrink: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .course-admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 850px) {
+  .admin-stats.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .course-row {
+    flex-direction: column;
+  }
+
+  .admin-search {
+    min-width: 0;
+    width: 100%;
+  }
+}
