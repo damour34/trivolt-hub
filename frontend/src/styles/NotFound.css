@@ -5,7 +5,7 @@
   justify-content: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 80% 10%, rgba(242, 169, 60, 0.08), transparent 30%),
+    radial-gradient(circle at 80% 10%, rgba(34, 211, 238, 0.08), transparent 30%),
     var(--bg);
   color: var(--text);
 }

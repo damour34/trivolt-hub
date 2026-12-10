@@ -15,8 +15,8 @@
   --text-muted: #9aa3b2;
   --text-dim: #687180;
 
-  --accent: #f2a93c;
-  --accent-light: #ffc76a;
+  --accent: #22d3ee;
+  --accent-light: #67e8f9;
 
   --success: #62d89b;
   --error: #e46d68;
@@ -281,12 +281,12 @@ textarea:hover {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: rgba(242, 169, 60, 0.7);
+  border-color: rgba(34, 211, 238, 0.7);
 
   background: var(--surface-light);
 
   box-shadow:
-    0 0 0 3px rgba(242, 169, 60, 0.08);
+    0 0 0 3px rgba(34, 211, 238, 0.08);
 }
 
 

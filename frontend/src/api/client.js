@@ -41,9 +41,14 @@ export const api = {
   createPhotoUpdate: (formData) => request("/updates", { method: "POST", body: formData }),
   deleteUpdate: (id) => request(`/updates/${id}`, { method: "DELETE" }),
 
+  getTracks: () => request("/tracks"),
+
   submitApplication: (data) =>
     request("/applications", { method: "POST", body: JSON.stringify(data) }),
   getApplications: () => request("/applications"),
+
+  submitContact: (data) =>
+    request("/contact", { method: "POST", body: JSON.stringify(data) }),
 
   login: (email, password) =>
     request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),

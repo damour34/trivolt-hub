@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
 import "../styles/UpdatesFeed.css";
 
-export default function UpdatesFeed() {
+export default function UpdatesFeed({ limit }) {
   const [updates, setUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -61,9 +61,11 @@ export default function UpdatesFeed() {
     );
   }
 
+  const visibleUpdates = limit ? updates.slice(0, limit) : updates;
+
   return (
     <div className="updates-feed">
-      {updates.map((update) => (
+      {visibleUpdates.map((update) => (
         <article className="update-card" key={update.id}>
           <div className="update-card-top">
             <span className="update-label">

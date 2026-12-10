@@ -17,3 +17,12 @@ export const applicationLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Too many submissions from this network. Please try again later." },
 });
+
+// Contact form: same idea as the application form
+export const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many messages from this network. Please try again later." },
+});

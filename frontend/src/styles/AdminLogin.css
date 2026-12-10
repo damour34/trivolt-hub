@@ -16,7 +16,7 @@
   background:
     radial-gradient(
       circle at 50% 30%,
-      rgba(242, 169, 60, 0.08),
+      rgba(34, 211, 238, 0.08),
       transparent 35%
     ),
     var(--bg);
@@ -229,7 +229,7 @@
   border-color: var(--accent);
 
   box-shadow:
-    0 0 0 3px rgba(242, 169, 60, 0.08);
+    0 0 0 3px rgba(34, 211, 238, 0.08);
 }
 
 
@@ -267,7 +267,7 @@
   transform: translateY(-1px);
 
   box-shadow:
-    0 10px 30px rgba(242, 169, 60, 0.15);
+    0 10px 30px rgba(34, 211, 238, 0.15);
 }
 
 .admin-login-button:active:not(:disabled) {

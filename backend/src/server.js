@@ -9,6 +9,10 @@ import authRoutes from "./routes/auth.js";
 import updatesRoutes from "./routes/updates.js";
 import applicationsRoutes from "./routes/applications.js";
 
+import tracksRoutes from "./routes/tracks.js";
+import coursesRoutes from "./routes/courses.js";
+import contactRoutes from "./routes/contact.js";
+
 dotenv.config();
 
 const app = express();
@@ -31,6 +35,10 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/updates", updatesRoutes);
 app.use("/api/applications", applicationsRoutes);
+
+app.use("/api/tracks", tracksRoutes);
+app.use("/api/courses", coursesRoutes);
+app.use("/api/contact", contactRoutes);
 
 // Error handler
 app.use((err, req, res, next) => {

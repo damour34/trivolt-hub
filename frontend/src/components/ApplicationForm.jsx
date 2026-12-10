@@ -1,65 +1,133 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client.js";
 
-const TRACKS = [
-  {
-    value: "networking_internet_technology",
-    label: "Networking and Internet Technology",
-  },
-  {
-    value: "software_development",
-    label: "Software Development",
-  },
-  {
-    value: "computer_systems_architecture",
-    label: "Computer Systems and Architecture",
-  },
+const TRAINING_TYPES = [
+  { value: "INTERNSHIP", label: "Internship" },
+  { value: "INDIVIDUAL_COURSE", label: "Individual short course" },
 ];
 
+const DURATIONS = {
+  INTERNSHIP: [
+    { value: "1", label: "1 month" },
+    { value: "2", label: "2 months" },
+    { value: "other", label: "Other" },
+  ],
+  INDIVIDUAL_COURSE: [
+    { value: "3", label: "3 months" },
+    { value: "6", label: "6 months" },
+    { value: "other", label: "Other" },
+  ],
+};
+
 const initialForm = {
+  trainingType: "INTERNSHIP",
+  trackId: "",
+  courseId: "",
+  duration: "1",
+  durationOther: "",
   fullName: "",
   email: "",
   phone: "",
   university: "",
   yearOfStudy: "",
-  track: TRACKS[0].value,
   motivation: "",
 };
 
 export default function ApplicationForm() {
+  const [searchParams] = useSearchParams();
+  const [tracks, setTracks] = useState([]);
+  const [tracksState, setTracksState] = useState("loading");
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState({
-    state: "idle",
-    message: "",
-  });
+  const [status, setStatus] = useState({ state: "idle", message: "" });
+
+  // Load tracks and courses, then apply any choices coming from a link
+  // (for example /apply?type=INDIVIDUAL_COURSE&track=2&course=5)
+  useEffect(() => {
+    let cancelled = false;
+
+    api
+      .getTracks()
+      .then((data) => {
+        if (cancelled) return;
+
+        setTracks(data);
+        setTracksState("ready");
+
+        const typeParam = searchParams.get("type");
+        const trackParam = Number(searchParams.get("track"));
+        const courseParam = Number(searchParams.get("course"));
+        const track = data.find((t) => t.id === trackParam) || data[0];
+
+        setForm((prev) => {
+          const next = { ...prev };
+
+          if (DURATIONS[typeParam]) {
+            next.trainingType = typeParam;
+            next.duration = DURATIONS[typeParam][0].value;
+          }
+
+          if (track) {
+            next.trackId = String(track.id);
+
+            if (track.courses.some((c) => c.id === courseParam)) {
+              next.courseId = String(courseParam);
+            }
+          }
+
+          return next;
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setTracksState("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const selectedTrack = tracks.find((t) => String(t.id) === form.trackId);
+  const courses = selectedTrack ? selectedTrack.courses : [];
 
   function handleChange(e) {
     const { name, value } = e.target;
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
 
-    // Clear old messages when user starts editing again
+      if (name === "trainingType") {
+        next.duration = DURATIONS[value][0].value;
+        next.durationOther = "";
+      }
+
+      if (name === "trackId") {
+        next.courseId = "";
+      }
+
+      if (name === "duration" && value !== "other") {
+        next.durationOther = "";
+      }
+
+      return next;
+    });
+
     if (status.state !== "idle" && status.state !== "submitting") {
-      setStatus({
-        state: "idle",
-        message: "",
-      });
+      setStatus({ state: "idle", message: "" });
     }
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-
-    setStatus({
-      state: "submitting",
-      message: "",
-    });
+    setStatus({ state: "submitting", message: "" });
 
     try {
-      await api.submitApplication(form);
+      await api.submitApplication({
+        ...form,
+        trackId: Number(form.trackId),
+        courseId: form.courseId ? Number(form.courseId) : null,
+      });
 
       setStatus({
         state: "success",
@@ -67,7 +135,10 @@ export default function ApplicationForm() {
           "Your application has been submitted successfully. We'll be in touch soon.",
       });
 
-      setForm(initialForm);
+      setForm({
+        ...initialForm,
+        trackId: tracks[0] ? String(tracks[0].id) : "",
+      });
     } catch (err) {
       setStatus({
         state: "error",
@@ -80,6 +151,111 @@ export default function ApplicationForm() {
 
   return (
     <form onSubmit={handleSubmit} className="application-form">
+      {tracksState === "error" && (
+        <div className="application-message error" role="alert">
+          <strong>Could not load the form options</strong>
+          <p>Please refresh the page or try again later.</p>
+        </div>
+      )}
+
+      {/* TRAINING TYPE */}
+      <label htmlFor="trainingType">
+        Training option
+        <select
+          id="trainingType"
+          name="trainingType"
+          value={form.trainingType}
+          onChange={handleChange}
+          required
+        >
+          {TRAINING_TYPES.map((type) => (
+            <option key={type.value} value={type.value}>
+              {type.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* TRACK */}
+      <label htmlFor="trackId">
+        Track
+        <select
+          id="trackId"
+          name="trackId"
+          value={form.trackId}
+          onChange={handleChange}
+          disabled={tracksState !== "ready"}
+          required
+        >
+          {tracksState === "loading" && <option value="">Loading...</option>}
+
+          {tracks.map((track) => (
+            <option key={track.id} value={track.id}>
+              {track.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* COURSE */}
+      <label htmlFor="courseId">
+        Course
+        <span className="field-hint">
+          {courses.length === 0 && tracksState === "ready"
+            ? "Courses for this track will be announced soon"
+            : "Optional"}
+        </span>
+        <select
+          id="courseId"
+          name="courseId"
+          value={form.courseId}
+          onChange={handleChange}
+          disabled={courses.length === 0}
+        >
+          <option value="">No specific course yet</option>
+
+          {courses.map((course) => (
+            <option key={course.id} value={course.id}>
+              {course.title}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* DURATION */}
+      <label htmlFor="duration">
+        Duration
+        <select
+          id="duration"
+          name="duration"
+          value={form.duration}
+          onChange={handleChange}
+          required
+        >
+          {DURATIONS[form.trainingType].map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {form.duration === "other" && (
+        <label htmlFor="durationOther">
+          Preferred duration
+          <input
+            id="durationOther"
+            type="text"
+            name="durationOther"
+            value={form.durationOther}
+            onChange={handleChange}
+            placeholder="e.g. 4 months, weekends only"
+            maxLength={100}
+            required
+          />
+        </label>
+      )}
+
       {/* FULL NAME */}
       <label htmlFor="fullName">
         Full name
@@ -114,7 +290,6 @@ export default function ApplicationForm() {
       <label htmlFor="phone">
         Phone number
         <span className="field-hint">Yours or a parent/guardian's</span>
-
         <input
           id="phone"
           type="tel"
@@ -155,29 +330,9 @@ export default function ApplicationForm() {
         />
       </label>
 
-      {/* TRACK */}
-      <label htmlFor="track">
-        Internship track
-        <select
-          id="track"
-          name="track"
-          value={form.track}
-          onChange={handleChange}
-          required
-        >
-          {TRACKS.map((track) => (
-            <option key={track.value} value={track.value}>
-              {track.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
       {/* MOTIVATION */}
       <label htmlFor="motivation">
         Why do you want to join?
-        <span className="field-hint"></span>
-
         <textarea
           id="motivation"
           name="motivation"
@@ -188,17 +343,15 @@ export default function ApplicationForm() {
         />
       </label>
 
-      {/* SUBMIT */}
       <button
         type="submit"
-        disabled={status.state === "submitting"}
+        disabled={status.state === "submitting" || tracksState !== "ready"}
       >
         {status.state === "submitting"
           ? "Submitting application..."
           : "Submit application"}
       </button>
 
-      {/* SUCCESS */}
       {status.state === "success" && (
         <div className="application-message success" role="status">
           <strong>Application received</strong>
@@ -206,7 +359,6 @@ export default function ApplicationForm() {
         </div>
       )}
 
-      {/* ERROR */}
       {status.state === "error" && (
         <div className="application-message error" role="alert">
           <strong>Submission failed</strong>

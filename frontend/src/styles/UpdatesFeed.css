@@ -36,7 +36,7 @@
   left: 0;
   width: 3px;
   height: 100%;
-  background: var(--home-accent, #f2a93c);
+  background: var(--home-accent, #22d3ee);
   opacity: 0;
   transform: scaleY(0.25);
   transform-origin: center;
@@ -46,7 +46,7 @@
 }
 
 .update-card:hover {
-  border-color: rgba(242, 169, 60, 0.28);
+  border-color: rgba(34, 211, 238, 0.28);
   background: var(--home-surface, #0e1219);
   transform: translateY(-2px);
 }
@@ -75,11 +75,11 @@
   min-height: 24px;
   padding: 0.25rem 0.55rem;
 
-  border: 1px solid rgba(242, 169, 60, 0.28);
+  border: 1px solid rgba(34, 211, 238, 0.28);
   border-radius: 3px;
 
-  background: rgba(242, 169, 60, 0.07);
-  color: var(--home-accent, #f2a93c);
+  background: rgba(34, 211, 238, 0.07);
+  color: var(--home-accent, #22d3ee);
 
   font-family: var(--font-mono, monospace);
   font-size: 0.64rem;
@@ -212,7 +212,7 @@
   height: 8px;
 
   border-radius: 50%;
-  background: var(--home-accent, #f2a93c);
+  background: var(--home-accent, #22d3ee);
 
   animation: updatesPulse 1.2s ease-in-out infinite;
 }
@@ -279,7 +279,7 @@
   display: inline-block;
   margin-bottom: 0.8rem;
 
-  color: var(--home-accent, #f2a93c);
+  color: var(--home-accent, #22d3ee);
 
   font-family: var(--font-mono, monospace);
   font-size: 0.65rem;

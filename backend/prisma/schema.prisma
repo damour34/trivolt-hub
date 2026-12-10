@@ -13,6 +13,18 @@ enum InternshipTrack {
   computer_systems_architecture
 }
 
+enum TrainingType {
+  INTERNSHIP
+  INDIVIDUAL_COURSE
+}
+
+enum ApplicationStatus {
+  NEW
+  CONTACTED
+  ACCEPTED
+  REJECTED
+}
+
 model Update {
   id        Int           @id @default(autoincrement())
   title     String
@@ -35,16 +47,69 @@ model UpdateImage {
   @@map("update_images")
 }
 
-model Application {
-  id          Int             @id @default(autoincrement())
-  fullName    String          @map("full_name")
-  email       String
-  phone       String?
-  university  String
-  yearOfStudy String          @map("year_of_study")
-  track       InternshipTrack
-  motivation  String?
-  createdAt   DateTime        @default(now()) @map("created_at")
+model Track {
+  id           Int           @id @default(autoincrement())
+  slug         String        @unique
+  name         String
+  description  String?
+  sortOrder    Int           @default(0) @map("sort_order")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  courses      Course[]
+  applications Application[]
 
+  @@map("tracks")
+}
+
+model Course {
+  id           Int           @id @default(autoincrement())
+  trackId      Int           @map("track_id")
+  title        String
+  description  String?
+  active       Boolean       @default(true)
+  sortOrder    Int           @default(0) @map("sort_order")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  track        Track         @relation(fields: [trackId], references: [id])
+  applications Application[]
+
+  @@index([trackId])
+  @@map("courses")
+}
+
+model Application {
+  id             Int               @id @default(autoincrement())
+  fullName       String            @map("full_name")
+  email          String
+  phone          String?
+  university     String
+  yearOfStudy    String            @map("year_of_study")
+  // Legacy column from the first version of the site. No longer written.
+  track          InternshipTrack?
+  motivation     String?
+  trainingType   TrainingType      @default(INTERNSHIP) @map("training_type")
+  trackId        Int               @map("track_id")
+  courseId       Int?              @map("course_id")
+  durationMonths Int?              @map("duration_months")
+  durationOther  String?           @map("duration_other")
+  status         ApplicationStatus @default(NEW)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  trainingTrack  Track             @relation(fields: [trackId], references: [id])
+  course         Course?           @relation(fields: [courseId], references: [id])
+
+  @@index([trackId])
+  @@index([courseId])
   @@map("applications")
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
 }

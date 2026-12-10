@@ -7,7 +7,7 @@
   background:
     radial-gradient(
       circle at 85% 0%,
-      rgba(242, 169, 60, 0.06),
+      rgba(34, 211, 238, 0.06),
       transparent 30%
     ),
     var(--bg);
@@ -411,7 +411,7 @@
   background: var(--accent-light);
 
   box-shadow:
-    0 8px 25px rgba(242, 169, 60, 0.15);
+    0 8px 25px rgba(34, 211, 238, 0.15);
 }
 
 
@@ -543,9 +543,9 @@
   display: grid;
   place-items: center;
 
-  background: rgba(242, 169, 60, 0.1);
+  background: rgba(34, 211, 238, 0.1);
 
-  border: 1px solid rgba(242, 169, 60, 0.2);
+  border: 1px solid rgba(34, 211, 238, 0.2);
 
   border-radius: 50%;
 
@@ -654,9 +654,9 @@
   margin-left: 8px;
   padding: 0 7px;
 
-  background: rgba(242, 169, 60, 0.1);
+  background: rgba(34, 211, 238, 0.1);
 
-  border: 1px solid rgba(242, 169, 60, 0.2);
+  border: 1px solid rgba(34, 211, 238, 0.2);
 
   border-radius: 20px;
 
@@ -855,7 +855,7 @@
 
 .update-type-option.active {
   border-color: var(--accent);
-  background: rgba(242, 169, 60, 0.07);
+  background: rgba(34, 211, 238, 0.07);
 }
 
 .update-type-icon {
@@ -874,7 +874,7 @@
 
 .update-type-option.active .update-type-icon {
   border-color: var(--accent);
-  background: rgba(242, 169, 60, 0.12);
+  background: rgba(34, 211, 238, 0.12);
 }
 
 .update-type-option span:last-child {
@@ -932,7 +932,7 @@
 
 .photo-upload-box:hover {
   border-color: var(--accent);
-  background: rgba(242, 169, 60, 0.04);
+  background: rgba(34, 211, 238, 0.04);
 }
 
 .photo-upload-icon {

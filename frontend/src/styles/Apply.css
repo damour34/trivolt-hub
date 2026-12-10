@@ -7,7 +7,7 @@
   background:
     radial-gradient(
       circle at 80% 10%,
-      rgba(242, 169, 60, 0.08),
+      rgba(34, 211, 238, 0.08),
       transparent 30%
     ),
     var(--bg);
@@ -148,7 +148,7 @@
 
   transform: translateX(-50%);
 
-  background: rgba(242, 169, 60, 0.08);
+  background: rgba(34, 211, 238, 0.08);
 
   filter: blur(90px);
 
@@ -184,7 +184,7 @@
   background: var(--accent);
 
   box-shadow:
-    0 0 0 4px rgba(242, 169, 60, 0.1);
+    0 0 0 4px rgba(34, 211, 238, 0.1);
 }
 
 
@@ -330,7 +330,7 @@
   background: var(--surface-light);
 
   box-shadow:
-    0 0 0 3px rgba(242, 169, 60, 0.08);
+    0 0 0 3px rgba(34, 211, 238, 0.08);
 }
 
 .apply-form-card textarea {
@@ -372,7 +372,7 @@
   transform: translateY(-2px);
 
   box-shadow:
-    0 10px 30px rgba(242, 169, 60, 0.18);
+    0 10px 30px rgba(34, 211, 238, 0.18);
 }
 
 .apply-form-card button[type="submit"]:active {

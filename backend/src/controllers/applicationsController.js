@@ -1,15 +1,37 @@
 import prisma from "../config/prisma.js";
 import { validateApplication } from "../utils/validateApplication.js";
 
+const STATUSES = ["NEW", "CONTACTED", "ACCEPTED", "REJECTED"];
+
 export async function submitApplication(req, res) {
-  const { error, data } = validateApplication(req.body);
+  const { error, data, trackId, trackSlug, courseId } = validateApplication(req.body);
 
   if (error) {
     return res.status(400).json({ error });
   }
 
+  const track = await prisma.track.findUnique({
+    where: trackId ? { id: trackId } : { slug: trackSlug },
+  });
+
+  if (!track) {
+    return res.status(400).json({ error: "Please choose a valid track." });
+  }
+
+  if (courseId) {
+    const course = await prisma.course.findFirst({
+      where: { id: courseId, trackId: track.id, active: true },
+    });
+
+    if (!course) {
+      return res
+        .status(400)
+        .json({ error: "The selected course is not available in this track." });
+    }
+  }
+
   const application = await prisma.application.create({
-    data,
+    data: { ...data, trackId: track.id, courseId },
     select: { id: true, createdAt: true },
   });
 
@@ -19,9 +41,10 @@ export async function submitApplication(req, res) {
 export async function listApplications(req, res) {
   const applications = await prisma.application.findMany({
     orderBy: { createdAt: "desc" },
+    include: { trainingTrack: true, course: true },
   });
 
-  // Keep the same response shape the dashboard already expects (snake_case)
+  // Same snake_case shape as before, plus the new fields
   res.json(
     applications.map((a) => ({
       id: a.id,
@@ -30,9 +53,40 @@ export async function listApplications(req, res) {
       phone: a.phone,
       university: a.university,
       year_of_study: a.yearOfStudy,
-      track: a.track,
+      track: a.trainingTrack.slug,
+      track_name: a.trainingTrack.name,
+      training_type: a.trainingType,
+      course_id: a.courseId,
+      course_title: a.course?.title ?? null,
+      duration_months: a.durationMonths,
+      duration_other: a.durationOther,
+      status: a.status,
       motivation: a.motivation,
       created_at: a.createdAt,
     }))
   );
 }
+
+export async function updateApplicationStatus(req, res) {
+  const id = Number(req.params.id);
+  const status = req.body?.status;
+
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: "Invalid application id." });
+  }
+
+  if (!STATUSES.includes(status)) {
+    return res.status(400).json({ error: "Invalid status." });
+  }
+
+  try {
+    await prisma.application.update({ where: { id }, data: { status } });
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ error: "Application not found." });
+    }
+    throw err;
+  }
+
+  res.json({ id, status });
+} 
