@@ -1,5 +1,6 @@
 import prisma from "../config/prisma.js";
 import { validateApplication } from "../utils/validateApplication.js";
+import { notifyNewApplication } from "../utils/notifications.js";
 
 const STATUSES = ["NEW", "CONTACTED", "ACCEPTED", "REJECTED"];
 
@@ -21,7 +22,7 @@ export async function submitApplication(req, res) {
 
   // Internships have no course: the applicant only chooses a track.
   // Individual short courses need a course whenever the track has any.
-  let courseId = null;
+  let course = null;
 
   if (data.trainingType === "INDIVIDUAL_COURSE") {
     const activeCourses = await prisma.course.count({
@@ -29,7 +30,7 @@ export async function submitApplication(req, res) {
     });
 
     if (requestedCourseId) {
-      const course = await prisma.course.findFirst({
+      course = await prisma.course.findFirst({
         where: { id: requestedCourseId, trackId: track.id, active: true },
       });
 
@@ -38,19 +39,21 @@ export async function submitApplication(req, res) {
           .status(400)
           .json({ error: "The selected course is not available in this track." });
       }
-
-      courseId = course.id;
     } else if (activeCourses > 0) {
       return res.status(400).json({ error: "Please choose a course." });
     }
   }
 
   const application = await prisma.application.create({
-    data: { ...data, trackId: track.id, courseId },
+    data: { ...data, trackId: track.id, courseId: course ? course.id : null },
     select: { id: true, createdAt: true },
   });
 
   res.status(201).json({ id: application.id, submittedAt: application.createdAt });
+
+  // Emails go out after the visitor already got their answer,
+  // and a failure here can never break the request
+  await notifyNewApplication({ data, track, course });
 }
 
 export async function listApplications(req, res) {
