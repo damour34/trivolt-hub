@@ -215,7 +215,11 @@ export default function ApplicationsPanel({ applications, onChanged }) {
 
                 <div>
                   <span>COURSE</span>
-                  <strong>{a.course_title || "Not chosen"}</strong>
+                  <strong>
+                    {a.training_type === "INTERNSHIP"
+                      ? "Not applicable"
+                      : a.course_title || "Not chosen"}
+                  </strong>
                 </div>
 
                 <div>

@@ -62,15 +62,22 @@ export default function ApplicationForm() {
         setForm((prev) => {
           const next = { ...prev };
 
+          // A link with a course always means an individual course
           if (DURATIONS[typeParam]) {
             next.trainingType = typeParam;
-            next.duration = DURATIONS[typeParam][0].value;
+          } else if (courseParam) {
+            next.trainingType = "INDIVIDUAL_COURSE";
           }
+
+          next.duration = DURATIONS[next.trainingType][0].value;
 
           if (track) {
             next.trackId = String(track.id);
 
-            if (track.courses.some((c) => c.id === courseParam)) {
+            if (
+              next.trainingType === "INDIVIDUAL_COURSE" &&
+              track.courses.some((c) => c.id === courseParam)
+            ) {
               next.courseId = String(courseParam);
             }
           }
@@ -88,6 +95,7 @@ export default function ApplicationForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const isInternship = form.trainingType === "INTERNSHIP";
   const selectedTrack = tracks.find((t) => String(t.id) === form.trackId);
   const courses = selectedTrack ? selectedTrack.courses : [];
 
@@ -100,6 +108,8 @@ export default function ApplicationForm() {
       if (name === "trainingType") {
         next.duration = DURATIONS[value][0].value;
         next.durationOther = "";
+        // Internships have no course
+        if (value === "INTERNSHIP") next.courseId = "";
       }
 
       if (name === "trackId") {
@@ -126,7 +136,7 @@ export default function ApplicationForm() {
       await api.submitApplication({
         ...form,
         trackId: Number(form.trackId),
-        courseId: form.courseId ? Number(form.courseId) : null,
+        courseId: !isInternship && form.courseId ? Number(form.courseId) : null,
       });
 
       setStatus({
@@ -197,30 +207,35 @@ export default function ApplicationForm() {
         </select>
       </label>
 
-      {/* COURSE */}
-      <label htmlFor="courseId">
-        Course
-        <span className="field-hint">
-          {courses.length === 0 && tracksState === "ready"
-            ? "Courses for this track will be announced soon"
-            : "Optional"}
-        </span>
-        <select
-          id="courseId"
-          name="courseId"
-          value={form.courseId}
-          onChange={handleChange}
-          disabled={courses.length === 0}
-        >
-          <option value="">No specific course yet</option>
-
-          {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.title}
+      {/* COURSE (individual short courses only) */}
+      {!isInternship && (
+        <label htmlFor="courseId">
+          Course
+          <span className="field-hint">
+            {courses.length === 0 && tracksState === "ready"
+              ? "Courses for this track will be announced soon"
+              : "Choose the course you want to take"}
+          </span>
+          <select
+            id="courseId"
+            name="courseId"
+            value={form.courseId}
+            onChange={handleChange}
+            disabled={courses.length === 0}
+            required={courses.length > 0}
+          >
+            <option value="">
+              {courses.length === 0 ? "No courses available yet" : "Select a course"}
             </option>
-          ))}
-        </select>
-      </label>
+
+            {courses.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {/* DURATION */}
       <label htmlFor="duration">

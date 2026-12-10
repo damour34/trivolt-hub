@@ -39,8 +39,8 @@ export default function Courses() {
   return (
     <>
       <PageHero kicker="COURSES" title="Find your course.">
-        Our courses are organized in three tracks. Choose a track, then pick the
-        course you want to take.
+        Our training is organized in three tracks. Internships are offered by
+        track, and individual short courses are offered by course.
       </PageHero>
 
       <section className="page-section">
@@ -80,13 +80,18 @@ export default function Courses() {
                 <h2>{track.name}</h2>
                 {track.description && <p>{track.description}</p>}
 
+                <p>
+                  <Link
+                    to={`/apply?type=INTERNSHIP&track=${track.id}`}
+                    className="text-button"
+                  >
+                    Apply for an internship in this track
+                  </Link>
+                </p>
+
                 {track.courses.length === 0 ? (
                   <div className="empty-note">
-                    Courses for this track will be announced soon.{" "}
-                    <Link to={`/apply?track=${track.id}`}>
-                      Apply for this track
-                    </Link>{" "}
-                    and we will contact you.
+                    Short courses for this track will be announced soon.
                   </div>
                 ) : (
                   <div className="course-grid">
@@ -96,7 +101,7 @@ export default function Courses() {
                         {course.description && <p>{course.description}</p>}
 
                         <Link
-                          to={`/apply?track=${track.id}&course=${course.id}`}
+                          to={`/apply?type=INDIVIDUAL_COURSE&track=${track.id}&course=${course.id}`}
                           className="text-button"
                         >
                           Apply for this course

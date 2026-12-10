@@ -4,7 +4,8 @@ import { validateApplication } from "../utils/validateApplication.js";
 const STATUSES = ["NEW", "CONTACTED", "ACCEPTED", "REJECTED"];
 
 export async function submitApplication(req, res) {
-  const { error, data, trackId, trackSlug, courseId } = validateApplication(req.body);
+  const { error, data, trackId, trackSlug, courseId: requestedCourseId } =
+    validateApplication(req.body);
 
   if (error) {
     return res.status(400).json({ error });
@@ -18,15 +19,29 @@ export async function submitApplication(req, res) {
     return res.status(400).json({ error: "Please choose a valid track." });
   }
 
-  if (courseId) {
-    const course = await prisma.course.findFirst({
-      where: { id: courseId, trackId: track.id, active: true },
+  // Internships have no course: the applicant only chooses a track.
+  // Individual short courses need a course whenever the track has any.
+  let courseId = null;
+
+  if (data.trainingType === "INDIVIDUAL_COURSE") {
+    const activeCourses = await prisma.course.count({
+      where: { trackId: track.id, active: true },
     });
 
-    if (!course) {
-      return res
-        .status(400)
-        .json({ error: "The selected course is not available in this track." });
+    if (requestedCourseId) {
+      const course = await prisma.course.findFirst({
+        where: { id: requestedCourseId, trackId: track.id, active: true },
+      });
+
+      if (!course) {
+        return res
+          .status(400)
+          .json({ error: "The selected course is not available in this track." });
+      }
+
+      courseId = course.id;
+    } else if (activeCourses > 0) {
+      return res.status(400).json({ error: "Please choose a course." });
     }
   }
 
